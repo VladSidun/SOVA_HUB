@@ -1,0 +1,32 @@
+
+@startuml
+title FR-08 · Створення заняття з перевіркою конфліктів (проєкт фази 2)
+skinparam shadowing false
+actor "Викладач / адмін" as User
+participant "Календар" as UI
+participant "REST API" as API
+participant "Сервіс розкладу" as Service
+database PostgreSQL as DB
+
+User -> UI : Заповнити форму заняття
+UI -> API : POST occurrence
+API -> Service : Перевірити ACL і параметри
+Service -> DB : Прочитати доступну зайнятість
+DB --> Service : Актуальні інтервали
+
+alt Без конфлікту
+  Service -> DB : Зберегти в транзакції
+  API --> UI : Створене заняття
+else Є конфлікт
+  Service -> Service : Відібрати й ранжувати до 3 слотів
+  API --> UI : Причини і доступні альтернативи
+  UI --> User : Показати варіанти й підтвердження
+  opt Обрано альтернативу або підтверджено накладання
+    User -> UI : Зберегти з вибраними параметрами
+    UI -> API : POST occurrence + явна дія
+    API -> Service : Повторити ACL і перевірку актуальних інтервалів
+    Service -> DB : Записати допустиме рішення в транзакції
+    API --> UI : Заняття або оновлений конфлікт
+  end
+end
+@enduml
