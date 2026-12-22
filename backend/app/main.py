@@ -7,7 +7,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app.api import accounts
+from app.api import accounts, organizations
 from app.api.dependencies import protect_mutations
 from app.core.config import settings
 from app.core.errors import AppError, install_error_handlers
@@ -36,6 +36,7 @@ def health(db: Annotated[Session, Depends(get_db)]):
 
 api = APIRouter(prefix="/api/v1", dependencies=[Depends(protect_mutations)])
 api.include_router(accounts.router)
+api.include_router(organizations.router)
 app.include_router(api)
 
 
