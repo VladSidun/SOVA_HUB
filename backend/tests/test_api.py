@@ -230,6 +230,14 @@ def test_admin_two_schools_branch_membership_and_isolation(database, client_fact
     added = admin.post(PREFIX + paths[0] + "/teachers", json=membership)
     assert added.status_code == 201, added.text
     member_id = added.json()["id"]
+    second_branch = admin.post(PREFIX + paths[0] + "/branches", json={"name": "Annex"})
+    assert second_branch.status_code == 201
+    assert_error(
+        admin.post(PREFIX + paths[0] + f"/branches/{branch1}/archive"),
+        409,
+        "branch_has_teachers",
+    )
+    assert teacher.get(PREFIX + paths[0] + "/summary").json()["branches"] == 1
     assert_error(
         admin.post(PREFIX + paths[0] + "/teachers", json=membership),
         409,

@@ -8,10 +8,11 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from alembic import command
+from app.core.config import settings
 from app.db.session import engine, get_db
 from app.main import app
 
-MUTATION_HEADERS = {"Origin": "http://localhost:5173", "X-Sova-Request": "1"}
+MUTATION_HEADERS = {"Origin": settings.allowed_origins[0], "X-Sova-Request": "1"}
 
 
 @pytest.fixture(scope="session")
