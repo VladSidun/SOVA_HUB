@@ -1,0 +1,72 @@
+
+@startuml
+hide circle
+skinparam shadowing false
+skinparam classBorderColor #B91E33
+skinparam classBackgroundColor #FFFAFA
+
+class User {
+  id : UUID
+  email : unique
+  password_hash
+  role : TEACHER | ADMIN
+  active : bool
+  locale : uk | en
+}
+
+class AuthSession {
+  token_digest : PK
+  expires_at : datetime
+}
+
+class Workspace {
+  id : UUID
+  kind : PERSONAL | SCHOOL
+  owner_id : UUID?
+  timezone : IANA
+  opens_at, closes_at : time
+  active : bool
+}
+
+class WorkspaceMembership {
+  id : UUID
+  workspace_id, user_id : UUID
+  role, active
+  job_title, notes
+}
+
+class Branch {
+  id : UUID
+  workspace_id : UUID
+  name, active
+}
+
+class Room {
+  id : UUID
+  workspace_id : UUID
+  branch_id : UUID?
+  name, active
+}
+
+class BranchMembership {
+  workspace_id : UUID
+  membership_id : UUID
+  branch_id : UUID
+}
+
+User "1" -- "0..*" AuthSession
+User "0..1" -- "0..1" Workspace : owner
+User "1" -- "0..*" WorkspaceMembership
+Workspace "1" -- "1..*" WorkspaceMembership
+Workspace "1" -- "0..*" Branch
+Workspace "1" -- "0..*" Room
+Branch "0..1" -- "0..*" Room
+WorkspaceMembership "1" -- "0..*" BranchMembership
+Branch "1" -- "0..*" BranchMembership
+
+note right of BranchMembership
+  Складені FK прив'язують
+  членство і філію
+  до одного workspace.
+end note
+@enduml

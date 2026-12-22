@@ -1,0 +1,34 @@
+
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam actorBorderColor #242224
+skinparam usecaseBorderColor #B91E33
+skinparam usecaseBackgroundColor #FBEFF0
+
+actor "Викладач" as Teacher
+actor "Адміністратор школи" as Admin
+rectangle "Sova HUB · фаза 1" {
+  usecase "Зареєструватися" as Register
+  usecase "Створити особистий простір" as Personal
+  usecase "Увійти або вийти" as Login
+  usecase "Редагувати власний профіль" as Profile
+  usecase "Перемкнути робочий простір" as Switch
+  usecase "Керувати особистими аудиторіями" as PrivateRooms
+  usecase "Керувати школами" as Schools
+  usecase "Керувати філіями й аудиторіями" as Locations
+  usecase "Призначати викладачів до філій" as Assign
+}
+Teacher -- Register
+Register ..> Personal : <<include>>
+Teacher -- Login
+Teacher -- Profile
+Teacher -- Switch
+Teacher -- PrivateRooms
+Admin -- Login
+Admin -- Profile
+Admin -- Switch
+Admin -- Schools
+Admin -- Locations
+Admin -- Assign
+@enduml

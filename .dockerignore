@@ -1,0 +1,8 @@
+
+**
+!frontend/
+!frontend/**
+frontend/node_modules/
+frontend/dist/
+!assets/
+!assets/SOVA_LOGO.jpg

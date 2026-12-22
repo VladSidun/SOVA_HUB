@@ -1,0 +1,33 @@
+[project]
+name = "sova-hub"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+  "alembic",
+  "argon2-cffi",
+  "email-validator",
+  "fastapi",
+  "psycopg[binary]",
+  "pydantic>=2,<3",
+  "pydantic-settings",
+  "sqlalchemy>=2,<3",
+  "tzdata",
+  "uvicorn",
+]
+
+[dependency-groups]
+dev = ["httpx2", "pytest", "ruff"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["integration: uses an explicitly configured PostgreSQL test database"]
+
+[tool.ruff]
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP"]
