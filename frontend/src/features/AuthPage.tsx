@@ -1,7 +1,7 @@
 
 import { useState } from 'react'
 import { ArrowRight } from 'lucide-react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -18,9 +18,10 @@ const signUp = z.object({
 const signIn = z.object({ email: emailInput, password: enteredPassword })
 type AuthFields = { email: string; password: string; first_name?: string; last_name?: string; password_confirmation?: string }
 
-export function AuthPage({ registerMode, authenticated }: { registerMode: boolean; authenticated: (account: Account) => void }) {
+export function AuthPage({ registerMode, authenticated, passwordChanged }: {
+  registerMode: boolean; authenticated: (account: Account) => void; passwordChanged?: boolean
+}) {
   const { t, locale } = useLanguage()
-  const location = useLocation()
   const [failure, setFailure] = useState<unknown>(null)
   const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm<AuthFields>({
     resolver: zodResolver(registerMode ? signUp : signIn),
@@ -53,7 +54,7 @@ export function AuthPage({ registerMode, authenticated }: { registerMode: boolea
           <h1>{t(registerMode ? 'registerTitle' : 'loginTitle')}</h1>
           <p>{t(registerMode ? 'registerIntro' : 'loginIntro')}</p>
         </div>
-        {location.state?.passwordChanged && <Success>{t('passwordChanged')}</Success>}
+        {passwordChanged && <Success>{t('passwordChanged')}</Success>}
         <form onSubmit={submit} noValidate className="form-stack">
           {registerMode && <div className="form-row">
             <Field label={t('firstName')} error={errors.first_name?.message}>

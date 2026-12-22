@@ -2,10 +2,9 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 import { api, type Account } from '../api/client'
-import { accountKey, queryClient, setAccount } from '../app/session'
+import { accountKey, queryClient } from '../app/session'
 import { applyFormError, enteredPassword, passwordInput, profileShape } from '../components/forms'
 import { Button, ErrorNote, Field, PageHeading, Success } from '../components/ui'
 import { useLanguage } from '../i18n/Language'
@@ -58,15 +57,14 @@ function ProfileDetails({ account }: { account: Account }) {
 
 function ProfilePassword() {
   const { t } = useLanguage()
-  const navigate = useNavigate()
+  const { endAfterPasswordChange } = useWorkspace()
   const [failure, setFailure] = useState<unknown>(null)
   const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm({ resolver: zodResolver(passwordSchema) })
   const submit = handleSubmit(async body => {
     setFailure(null)
     try {
       await api('/me/password', { method: 'PUT', body })
-      setAccount(null)
-      navigate('/login', { replace: true, state: { passwordChanged: true } })
+      endAfterPasswordChange()
     } catch (error) {
       applyFormError(error, setError)
       setFailure(error)
