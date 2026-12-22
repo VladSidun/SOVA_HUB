@@ -16,6 +16,7 @@ from app.models.foundation import (
 )
 from app.repositories.accounts import Accounts
 from app.schemas.account import Login, PasswordUpdate, ProfileUpdate, Signup
+from app.services.learning import seed_formats
 
 SESSION_AGE = timedelta(hours=12)
 
@@ -38,6 +39,7 @@ def signup(db: Session, data: Signup, past_token: str | None) -> tuple[User, str
     )
     db.add(workspace)
     persist(db, commit=False)
+    seed_formats(db, workspace.id)
     db.add(
         WorkspaceMembership(
             workspace_id=workspace.id, user_id=user.id, role=Role.TEACHER

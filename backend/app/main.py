@@ -7,7 +7,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app.api import accounts, organizations
+from app.api import accounts, learning, organizations, schedule
 from app.api.dependencies import protect_mutations
 from app.core.config import settings
 from app.core.errors import AppError, install_error_handlers
@@ -18,7 +18,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origins,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PATCH", "PUT"],
+    allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],
     allow_headers=["Content-Type", "X-Sova-Request"],
 )
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
@@ -37,6 +37,8 @@ def health(db: Annotated[Session, Depends(get_db)]):
 api = APIRouter(prefix="/api/v1", dependencies=[Depends(protect_mutations)])
 api.include_router(accounts.router)
 api.include_router(organizations.router)
+api.include_router(learning.router)
+api.include_router(schedule.router)
 app.include_router(api)
 
 

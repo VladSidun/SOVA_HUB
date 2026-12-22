@@ -1,26 +1,44 @@
 from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 
 class AppError(Exception):
-    def __init__(self, status: int, code: str, fields: dict[str, str] | None = None):
+    def __init__(
+        self,
+        status: int,
+        code: str,
+        fields: dict[str, str] | None = None,
+        *,
+        details: dict | None = None,
+    ):
         self.status = status
         self.code = code
         self.fields = fields or {}
+        self.details = details
 
 
-def error_response(status: int, code: str, fields: dict[str, str] | None = None):
-    return JSONResponse(
-        {"error": {"code": code, "fields": fields or {}}}, status_code=status
-    )
+def error_response(
+    status: int,
+    code: str,
+    fields: dict[str, str] | None = None,
+    *,
+    details: dict | None = None,
+):
+    error = {"code": code, "fields": fields or {}}
+    if details is not None:
+        error["details"] = jsonable_encoder(details)
+    return JSONResponse({"error": error}, status_code=status)
 
 
 def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def application_error(request: Request, error: AppError):
-        return error_response(error.status, error.code, error.fields)
+        return error_response(
+            error.status, error.code, error.fields, details=error.details
+        )
 
     @app.exception_handler(RequestValidationError)
     async def invalid_request(request: Request, error: RequestValidationError):
