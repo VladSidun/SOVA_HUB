@@ -14,13 +14,16 @@ export interface WorkspaceContext {
   workspace: WorkspaceOption | undefined
   spaces: WorkspaceOption[]
   selectWorkspace: (id: string) => void
+  endAfterPasswordChange: () => void
 }
 
 export function useWorkspace() {
   return useOutletContext<WorkspaceContext>()
 }
 
-export function AppLayout({ account }: { account: Account }) {
+export function AppLayout({ account, endAfterPasswordChange }: {
+  account: Account; endAfterPasswordChange: () => void
+}) {
   const { t, change } = useLanguage()
   const location = useLocation()
   const admin = account.role === 'ADMIN'
@@ -60,7 +63,7 @@ export function AppLayout({ account }: { account: Account }) {
   const pageLabel: Message = location.pathname === '/profile'
     ? 'profile' : entries.find(item => item.path === location.pathname)?.label ?? 'overview'
   const initials = (account.first_name.slice(0, 1) + account.last_name.slice(0, 1)).toLocaleUpperCase()
-  const context = { account, workspace, selectWorkspace, spaces }
+  const context = { account, workspace, selectWorkspace, spaces, endAfterPasswordChange }
 
   return <div className="app-shell">
     <a href="#main-content" className="skip-link">{t('skip')}</a>
