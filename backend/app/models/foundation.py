@@ -124,6 +124,7 @@ class Room(Base):
             ["branches.workspace_id", "branches.id"],
             name="fk_room_branch_scope",
         ),
+        UniqueConstraint("workspace_id", "id", name="uq_room_scope"),
         Index(
             "uq_room_name",
             "workspace_id",
