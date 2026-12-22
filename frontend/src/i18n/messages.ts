@@ -1,5 +1,6 @@
-
+import { learningEn, learningUk } from './learning'
 export const uk = {
+  ...learningUk,
   overview: 'Огляд', schools: 'Школи', branches: 'Філії', rooms: 'Аудиторії', teachers: 'Викладачі',
   profile: 'Профіль', workspace: 'Робочий простір', personal: 'Особистий простір',
   schoolSpace: 'Простір школи', allSchools: 'Усі мої школи', chooseSchool: 'Оберіть школу',
@@ -72,6 +73,7 @@ export const uk = {
 export type Message = keyof typeof uk
 
 export const en: Record<Message, string> = {
+  ...learningEn,
   overview: 'Overview', schools: 'Schools', branches: 'Branches', rooms: 'Rooms', teachers: 'Teachers',
   profile: 'Profile', workspace: 'Workspace', personal: 'Personal workspace',
   schoolSpace: 'School workspace', allSchools: 'All my schools', chooseSchool: 'Select a school',

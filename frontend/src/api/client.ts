@@ -4,6 +4,7 @@ export class ApiError extends Error {
     readonly status: number,
     readonly code: string,
     readonly fields: Record<string, string> = {},
+    readonly details?: unknown,
   ) {
     super(code)
   }
@@ -11,7 +12,7 @@ export class ApiError extends Error {
 
 export async function api<T>(
   path: string,
-  options: { method?: 'GET' | 'POST' | 'PUT' | 'PATCH'; body?: unknown; signal?: AbortSignal } = {},
+  options: { method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; body?: unknown; signal?: AbortSignal } = {},
 ): Promise<T> {
   const { method = 'GET', body, signal } = options
   let response: Response
@@ -35,7 +36,7 @@ export async function api<T>(
     if (response.status === 401 && path !== '/me' && path !== '/auth/login') {
       window.dispatchEvent(new Event('sova-session-ended'))
     }
-    throw new ApiError(response.status, payload?.error?.code ?? 'server_error', payload?.error?.fields)
+    throw new ApiError(response.status, payload?.error?.code ?? 'server_error', payload?.error?.fields, payload?.error?.details)
   }
   if (response.status === 204) return undefined as T
   return response.json()
