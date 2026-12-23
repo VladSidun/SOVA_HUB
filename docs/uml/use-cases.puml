@@ -7,7 +7,7 @@ skinparam usecaseBackgroundColor #FBEFF0
 
 actor "Викладач" as Teacher
 actor "Адміністратор школи" as Admin
-rectangle "Sova HUB · фази 1–3" {
+rectangle "Sova HUB v1" {
   usecase "Зареєструватися" as Register
   usecase "Створити особистий простір" as Personal
   usecase "Увійти або вийти" as Login
@@ -43,6 +43,7 @@ Teacher -- Tariffs : у власному просторі
 Teacher -- Payments
 Teacher -- Adjustment : у власному просторі
 Teacher -- Reports
+Admin -- Profile
 Admin -- Login
 Admin -- Switch
 Admin -- Locations

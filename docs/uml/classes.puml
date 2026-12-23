@@ -1,5 +1,5 @@
 @startuml
-title Sova HUB · Домен після фази 2
+title Sova HUB · Домен v1
 hide circle
 skinparam shadowing false
 skinparam classBorderColor #B91E33
@@ -88,6 +88,7 @@ package "Календар і журнал" {
   }
 }
 
+User "0..1" -- "0..1" Workspace : власник PERSONAL
 User "1" -- "0..*" AuthSession
 User "1" -- "0..*" WorkspaceMembership
 Workspace "1" -- "1..*" WorkspaceMembership

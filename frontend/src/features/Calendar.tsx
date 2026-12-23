@@ -137,7 +137,7 @@ function CalendarWorkspace({ space }: { space: WorkspaceOption }) {
                 top: (begin - hourMin * 60) / (hours.length * 60) * 100 + '%',
                 height: (end - begin) / (hours.length * 60) * 100 + '%',
                 width: 100 / lanes.length + '%', left: lane * 100 / lanes.length + '%',
-              }}><EventCard event={event} zone={space.timezone} open={() => openEvent(event)} /></div>)}
+              }}><EventCard event={event} zone={space.timezone} open={() => openEvent(event)} compact /></div>)}
             </div>
           </div>
         })}
@@ -157,11 +157,15 @@ function CalendarWorkspace({ space }: { space: WorkspaceOption }) {
   </div>
 }
 
-function EventCard({ event, zone, open }: { event: EventSummary; zone: string; open: () => void }) {
+function EventCard({ event, zone, open, compact = false }: {
+  event: EventSummary; zone: string; open: () => void; compact?: boolean
+}) {
   return <button type="button" className={[
     'calendar-event', event.editable ? 'calendar-own' : 'calendar-shared',
     event.conflicts.length ? 'calendar-conflict' : '', event.status === 'CANCELLED' ? 'calendar-cancelled' : '',
-  ].join(' ')} onClick={open}><EventInfo event={event} zone={zone} /></button>
+  ].join(' ')} onClick={open} title={compact ? event.title : undefined}>
+    <EventInfo event={event} zone={zone} compact={compact} />
+  </button>
 }
 
 function EventDetail({ id, space, choices, close, saved }: {

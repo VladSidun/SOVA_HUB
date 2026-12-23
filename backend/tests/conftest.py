@@ -66,9 +66,9 @@ def database(migrated_schema):
 
 @pytest.fixture
 def client_factory(database):
-    def make_client():
+    def make_client(**options):
         return TestClient(
-            app, base_url="http://localhost:8000", headers=MUTATION_HEADERS
+            app, base_url="http://localhost:8000", headers=MUTATION_HEADERS, **options
         )
 
     return make_client

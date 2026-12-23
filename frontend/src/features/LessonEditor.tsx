@@ -35,6 +35,7 @@ export function LessonEditor({ space, choices, day, hour, event, close, saved }:
   const [repeat, setRepeat] = useState(!!event?.series_id)
   const [attempt, setAttempt] = useState<LessonInput | null>(null)
   const [timeError, setTimeError] = useState(false)
+  const [repeatError, setRepeatError] = useState(false)
   const path = learningPath(space)
   const params = new URLSearchParams()
   if (data.teacher_id) params.set('teacher_id', data.teacher_id)
@@ -56,7 +57,11 @@ export function LessonEditor({ space, choices, day, hour, event, close, saved }:
   const warning = mutation.error instanceof ApiError && mutation.error.code === 'schedule_conflict'
     ? mutation.error.details as ScheduleWarning : null
   const errors = mutation.error instanceof ApiError ? mutation.error.fields : {}
-  const update = (patch: Partial<LessonInput>) => { setData(previous => ({ ...previous, ...patch, adjustment: null })); setTimeError(false) }
+  const update = (patch: Partial<LessonInput>) => {
+    setData(previous => ({ ...previous, ...patch, adjustment: null }))
+    setTimeError(false)
+    setRepeatError(false)
+  }
   const submit = (request: LessonInput) => {
     setAttempt(request)
     mutation.mutate(request)
@@ -79,7 +84,7 @@ export function LessonEditor({ space, choices, day, hour, event, close, saved }:
           <div><strong>{dayText(choice.day, locale)} · {choice.start_time}–{choice.end_time}</strong>
             {choice.room_id && <span>{choices.rooms.find(room => room.id === choice.room_id)?.name}</span>}
             <span>{t(choice.reason)}</span></div>
-          <Button onClick={() => {
+          <Button disabled={mutation.isPending} onClick={() => {
             const patch = { day: choice.day, start_time: choice.start_time, end_time: choice.end_time, room_id: choice.room_id }
             if (warning.series) {
               const adjustment = { ...patch, recurrence_date: warning.recurrence_date }
@@ -93,12 +98,17 @@ export function LessonEditor({ space, choices, day, hour, event, close, saved }:
           }}>{t('useSlot')}</Button>
         </li>)}</ul> : <p>{t('noAlternatives')}</p>}
       <div className="form-actions">
-        <Button onClick={() => mutation.reset()}>{t('changeLesson')}</Button>
-        <Button variant="primary" onClick={() => submit({ ...attempt, confirm_conflicts: true })}>{t('saveConflict')}</Button>
+        <Button disabled={mutation.isPending} onClick={() => mutation.reset()}>{t('changeLesson')}</Button>
+        <Button variant="primary" disabled={mutation.isPending}
+          onClick={() => submit({ ...attempt, confirm_conflicts: true })}>{t('saveConflict')}</Button>
       </div>
     </div> : <form className="form-stack" onSubmit={submitEvent => {
       submitEvent.preventDefault()
       if (data.start_time >= data.end_time) { setTimeError(true); return }
+      if (showRepeat && !data.weekdays.includes(weekday(data.day))) {
+        setRepeatError(true)
+        return
+      }
       submit({ ...data, title: data.title.trim(), weekdays: showRepeat ? data.weekdays : [],
         until: showRepeat ? data.until : null, confirm_conflicts: false })
     }}>
@@ -150,6 +160,7 @@ export function LessonEditor({ space, choices, day, hour, event, close, saved }:
             })} />{dayText('2024-01-0' + (index + 1), locale, { weekday: 'short' })}
           </label>)}
         </div>
+        {repeatError && <p className="field-error" role="alert">{t('recurrence_invalid')}</p>}
         <Field label={t('repeatUntil')} hint={t('horizonHint')}><input type="date" min={data.day} value={data.until ?? ''}
           onChange={change => update({ until: change.target.value || null })} /></Field>
       </fieldset>}

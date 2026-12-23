@@ -4,14 +4,17 @@ Sova HUB — локальний вебзастосунок для виклада
 
 ## Запуск з чистого клону
 
-Потрібні Git та запущений Docker із Compose v2. Виконайте команди в PowerShell.
+Потрібні Git та запущений Docker Desktop або Docker Engine із плагіном Compose і підтримкою `up --wait`. Команди запуску однакові для Windows та Linux. Після клонування виконуйте їх із каталогу `SOVA_HUB`.
 
 ```powershell
 git clone https://github.com/VladSidun/SOVA_HUB.git
 cd SOVA_HUB
+# Windows PowerShell
 Copy-Item .env.example .env
 docker compose up -d --build --wait
 ```
+
+У Linux використовуйте `cp .env.example .env`. Створюйте файл із шаблону під час першого запуску. У `.env` задаються параметри нової БД, порти та обліковий запис адміністратора. Для повного набору вигаданих даних див. [запуск демо v1](commands.md#демо-v1-із-вигаданими-даними).
 
 Відкрийте [Sova HUB](http://localhost:5173). FastAPI доступний на [localhost:8000](http://localhost:8000/docs), стан застосунку — на [/health](http://localhost:8000/health). Налаштувати порти можна у `.env`. PostgreSQL доступний контейнерам у мережі Compose.
 
@@ -72,3 +75,14 @@ npm run build
 - [Сценарій локального демо](docs/DEMO.md)
 - [Стан інкрементів](docs/PROGRESS.md)
 - [Команди запуску та перевірки](commands.md)
+- [Звіт приймання v1](docs/RELEASE.md)
+
+## Стек і порядок розробки
+
+React і TypeScript працюють через Vite, Tailwind CSS, React Router і TanStack Query. FastAPI приймає REST-запити, Pydantic перевіряє контракт, SQLAlchemy з PostgreSQL зберігають дані, Alembic версіонує схему. Compose запускає застосунок локально, а Pytest перевіряє бізнес-правила та API. Докладніше про шари, Repository Pattern і правила нарахувань у [описі архітектури](docs/architecture.md).
+
+Функції розроблялися чотирма інкрементами. Кожен має окрему гілку, логічні коміти й pull request у `main`. Статус, посилання на PR та фактичні результати перевірок зафіксовані у [стані інкрементів](docs/PROGRESS.md). Хостинг, онлайн-еквайринг та учнівський портал залишаються за межами локального v1.
+
+## Якщо запуск не вдався
+
+Перевірте `docker info`, `docker compose ps` і `docker compose logs --tail 100 backend`. Якщо типовий порт зайнятий, змініть `FRONTEND_PORT` та `BACKEND_PORT` у `.env` і повторіть `docker compose up -d --wait`. Якщо браузер показує стару версію після перебудови образу, оновіть сторінку. Команди діагностики й перезапуску наведено в [commands.md](commands.md).
