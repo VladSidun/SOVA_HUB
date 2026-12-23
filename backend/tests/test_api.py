@@ -8,6 +8,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.core.security import passwords
 from app.models.foundation import AuthSession, BranchMembership, Role, User
+from app.services.accounts import Accounts
 
 pytestmark = pytest.mark.integration
 PASSWORD = token_urlsafe(16)
@@ -73,6 +74,22 @@ def add_school(admin, name):
 def assert_error(response, status, code):
     assert response.status_code == status, response.text
     assert response.json()["error"]["code"] == code
+
+
+def test_unexpected_api_error_preserves_public_contract(client_factory, monkeypatch):
+    client = client_factory(raise_server_exceptions=False)
+    assert register(client).status_code == 201
+
+    def unavailable(*args, **kwargs):
+        raise RuntimeError("internal database detail")
+
+    monkeypatch.setattr(Accounts, "authenticated", unavailable)
+    response = client.get(PREFIX + "/me")
+
+    assert_error(response, 500, "server_error")
+    assert response.json()["error"]["fields"] == {}
+    assert "internal database detail" not in response.text
+    assert response.headers["cache-control"] == "no-store"
 
 
 def test_registration_unique_personal_and_verified_login(client_factory):
