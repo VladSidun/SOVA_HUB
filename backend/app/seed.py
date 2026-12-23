@@ -1,6 +1,7 @@
 import argparse
 
 from pydantic import SecretStr, ValidationError
+from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.security import passwords
@@ -9,6 +10,20 @@ from app.db.transactions import persist
 from app.models.foundation import Locale, Role, User
 from app.repositories.accounts import Accounts
 from app.schemas.account import Signup
+
+
+def create_admin(db: Session, data: Signup) -> User:
+    user = User(
+        email=data.email,
+        first_name=data.first_name,
+        last_name=data.last_name,
+        role=Role.ADMIN,
+        locale=Locale.UK,
+        password_hash=passwords.hash(data.password),
+    )
+    Accounts(db).add(user)
+    persist(db)
+    return user
 
 
 def seed_admin():
@@ -26,8 +41,7 @@ def seed_admin():
             "Set a valid SOVA_ADMIN_EMAIL and an SOVA_ADMIN_PASSWORD of 8–128 characters."
         )
     with SessionLocal() as db:
-        repo = Accounts(db)
-        existing = repo.by_email(data.email)
+        existing = Accounts(db).by_email(data.email)
         if existing:
             if existing.role != Role.ADMIN:
                 raise SystemExit(
@@ -35,17 +49,7 @@ def seed_admin():
                 )
             print("Administrator already exists.")
             return
-        repo.add(
-            User(
-                email=data.email,
-                first_name=data.first_name,
-                last_name=data.last_name,
-                role=Role.ADMIN,
-                locale=Locale.UK,
-                password_hash=passwords.hash(password),
-            )
-        )
-        persist(db)
+        create_admin(db, data)
     print("Administrator created.")
 
 
