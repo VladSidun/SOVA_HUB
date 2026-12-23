@@ -10,7 +10,7 @@
 |---|---|---|
 | 1. Фундамент, дизайн, акаунти, організації | DONE | `feature/phase-1-foundation` → `main`, merge `30a8db0`. [PR #3](https://github.com/VladSidun/SOVA_HUB/pull/3) |
 | 2. Навчальний процес | DONE | `feature/phase-2-learning-process` → `main`, merge `15a96fd`. [PR #5](https://github.com/VladSidun/SOVA_HUB/pull/5) |
-| 3. Фінанси й аналітика | IN_PROGRESS | Реалізацію перевірено локально, інтеграція очікується |
+| 3. Фінанси й аналітика | DONE | `feature/phase-3-finance-analytics` → `main`, merge `b482d86`. [PR #7](https://github.com/VladSidun/SOVA_HUB/pull/7) |
 | 4. Випуск | NOT_STARTED | Комплексне приймання, UX, актуалізація UML |
 
 База після фази 1 — `main` на `e2c925b`. Після основної інтеграції виправлено перехід на форму входу після зміни пароля. Повідомлення про успіх зберігається після відкликання сесії й очищається після наступного успішного входу. [PR #4](https://github.com/VladSidun/SOVA_HUB/pull/4)
@@ -86,7 +86,7 @@
 | `docker compose up -d --build --wait` | PostgreSQL, API й frontend здорові, `/health` повернув `ok` |
 | `alembic upgrade head`, `alembic current`, `alembic check` | Чиста схема і перехід з наповненої `0001` до `0003`. Школа, філія та аудиторія збережені. Повторний запуск не дублював формати, схема відповідає ORM |
 | `pytest -q` з PostgreSQL | 50 пройшли, з них 37 модульних і 13 інтеграційних |
-| `ruff check app tests alembic`, `ruff format --check app tests alembic` | Пройшли |
+| `ruff check --no-cache app tests alembic`, `ruff format --no-cache --check app tests alembic` | Пройшли |
 | `npm run typecheck`, `npm run lint`, `npm run build` | Пройшли |
 | Edge, браузерний сценарій | Форма неповнолітнього й перевірка телефону опікуна, створення пари, запис учня, повторюване заняття, три альтернативи, підтвердження конфлікту, виправлення часу, журнал, відвідуваність і нотатка в картці. UA/EN після перезавантаження. Розклад і форми перевірено на 375/768/1440 px |
 | Доступ і граничні випадки | API перевірив двох учителів і дві школи, редагування адміністратором, приховування чужих даних, 8/9 учнів у групі, 2/3 в парі, відкриті серії, перенесення одного повтору та склад до переведення. Два одночасні запити на останнє місце повернули 200 і 409. У групі залишилося 8 учнів |
@@ -134,7 +134,7 @@
 
 ## Фаза 3. Фінанси й аналітика
 
-Реалізація в гілці `feature/phase-3-finance-analytics`. Базові 50 тестів пройшли до змін. Міграція `0004` додає `tariff_versions`, `monthly_statements`, `charges` і `payments`.
+Реалізацію інтегровано в `main` через [PR #7](https://github.com/VladSidun/SOVA_HUB/pull/7). Коміти `d7d6700` додав фінансову модель, `0fef1e4` бізнес-правила та звіти, `9fd9634` інтерфейс, `e4a42c3` документацію. Базові 50 тестів пройшли до змін. Міграція `0004` додає `tariff_versions`, `monthly_statements`, `charges` і `payments`.
 
 ### Тарифи й нарахування
 
@@ -161,8 +161,9 @@
 | PostgreSQL | Чиста БД демо мігрувала до `0004 (head)`. Перехід із `0003` зберіг тестового учня. `alembic check` пройшов |
 | Pytest | 75 пройшло. Покрито ставки, повтори, виправлення та скасування, місячне переведення, відвідуваність, видимість, CSV/XLSX та звірку аналітики |
 | Статичні перевірки | Ruff, TypeScript, ESLint і Vite build пройшли. `npm audit` повідомив про 0 відомих вразливостей |
-| Демо | [localhost:5174](http://localhost:5174) · [OpenAPI](http://localhost:8001/docs). Контейнери `sova-phase3-demo` здорові, база демо окрема. Дані синтетичні |
+| Демо | [localhost:5174](http://localhost:5174) · [OpenAPI](http://localhost:8001/docs). Контейнери `sova-phase3-demo` здорові, база демо окрема. Дані синтетичні. Для запуску зупинених контейнерів `docker compose -p sova-phase3-demo start` |
 | Браузер і дані | Внесено другий платіж 1 200 грн після першого 800 грн. Статус змінився з «Частково» на «Сплачено». Два відвідані заняття дали 800 грн. Завантажено CSV та XLSX. Підсумок демо 2 800 грн очікувано, 2 000 грн отримано, 800 грн залишку |
+| Адаптивність і мови | Річна матриця при 375 px прокручується всередині таблиці. Аналітика EN перевірена при 768 px, Dashboard UA при 1440 px. Основний вміст у перевірених станах не виходив за екран |
 | UML | Діаграми класів і варіантів використання оновлено. Сценарій розкладу та діаграма діяльності FR-08 відповідають чинній схемі фази 2 |
 
 Точки входу: [фінансовий сервіс](../backend/app/services/billing.py), [аналітика](../backend/app/services/insights.py), [API](../backend/app/api/finance.py), [оплати](../frontend/src/features/Payments.tsx), [сценарій демо](DEMO.md#демо-фази-3).
@@ -186,8 +187,8 @@ Frontend за типовими налаштуваннями — [localhost:5173]
 
 ```powershell
 docker compose run --build --rm tests
-docker compose run --rm tests /app/.venv/bin/ruff check app tests alembic
-docker compose run --rm tests /app/.venv/bin/ruff format --check app tests alembic
+docker compose run --rm tests /app/.venv/bin/ruff check --no-cache app tests alembic
+docker compose run --rm tests /app/.venv/bin/ruff format --no-cache --check app tests alembic
 Push-Location frontend
 npm ci
 npm run typecheck

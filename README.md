@@ -48,8 +48,8 @@ docker compose run --rm backend python -m app.seed
 
 ```powershell
 docker compose run --build --rm tests
-docker compose run --rm tests /app/.venv/bin/ruff check app tests alembic
-docker compose run --rm tests /app/.venv/bin/ruff format --check app tests alembic
+docker compose run --rm tests /app/.venv/bin/ruff check --no-cache app tests alembic
+docker compose run --rm tests /app/.venv/bin/ruff format --no-cache --check app tests alembic
 ```
 
 Набір API-тестів застосовує міграцію в тимчасовій схемі PostgreSQL і відкочує тестові транзакції. Для фронтенду потрібен Node.js 22.13+ у гілці 22 або Node.js 24+:
