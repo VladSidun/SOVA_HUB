@@ -1,4 +1,3 @@
-
 @startuml
 left to right direction
 skinparam shadowing false
@@ -8,27 +7,44 @@ skinparam usecaseBackgroundColor #FBEFF0
 
 actor "Викладач" as Teacher
 actor "Адміністратор школи" as Admin
-rectangle "Sova HUB · фаза 1" {
+rectangle "Sova HUB · фази 1–2" {
   usecase "Зареєструватися" as Register
   usecase "Створити особистий простір" as Personal
   usecase "Увійти або вийти" as Login
   usecase "Редагувати власний профіль" as Profile
-  usecase "Перемкнути робочий простір" as Switch
-  usecase "Керувати особистими аудиторіями" as PrivateRooms
-  usecase "Керувати школами" as Schools
-  usecase "Керувати філіями й аудиторіями" as Locations
+  usecase "Вибрати робочий простір" as Switch
+  usecase "Керувати школами, філіями й аудиторіями" as Locations
   usecase "Призначати викладачів до філій" as Assign
+  usecase "Керувати учнями" as Students
+  usecase "Налаштувати формати" as Formats
+  usecase "Керувати групами й призначеннями учнів" as Groups
+  usecase "Планувати разові й повторювані заняття" as Schedule
+  usecase "Перевірити накладання" as Conflicts
+  usecase "Обрати альтернативний час" as Alternatives
+  usecase "Заповнити журнал і нотатки" as Journal
+  usecase "Переглянути навчальні показники" as Summary
 }
 Teacher -- Register
 Register ..> Personal : <<include>>
 Teacher -- Login
 Teacher -- Profile
 Teacher -- Switch
-Teacher -- PrivateRooms
+Teacher -- Formats : у власному просторі
+Teacher -- Students
+Teacher -- Groups
+Teacher -- Schedule
+Teacher -- Journal
+Teacher -- Summary
 Admin -- Login
-Admin -- Profile
 Admin -- Switch
-Admin -- Schools
 Admin -- Locations
 Admin -- Assign
+Admin -- Formats
+Admin -- Students
+Admin -- Groups
+Admin -- Schedule
+Admin -- Journal
+Admin -- Summary
+Schedule ..> Conflicts : <<include>>
+Alternatives ..> Conflicts : <<extend>>
 @enduml

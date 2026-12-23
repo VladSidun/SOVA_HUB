@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, Navigate, Route, Routes } from 'react-router-dom'
 import { ErrorNote, Loading } from '../components/ui'
@@ -13,6 +13,10 @@ import { useLanguage } from '../i18n/Language'
 import { AppLayout, useWorkspace } from '../layouts/AppLayout'
 import type { Account } from '../api/client'
 import { accountKey, getAccount, setAccount } from './session'
+
+const Students = lazy(() => import('../features/Students').then(module => ({ default: module.Students })))
+const Groups = lazy(() => import('../features/Groups').then(module => ({ default: module.Groups })))
+const Calendar = lazy(() => import('../features/Calendar').then(module => ({ default: module.Calendar })))
 
 function RoomsRoute() {
   const { account, workspace } = useWorkspace()
@@ -53,6 +57,9 @@ export function App() {
   return <Routes>
     <Route element={<AppLayout key={account.id} account={account} endAfterPasswordChange={endAfterPasswordChange} />}>
       <Route index element={<Dashboard />} />
+      <Route path="/students" element={<Suspense fallback={<Loading />}><Students /></Suspense>} />
+      <Route path="/groups" element={<Suspense fallback={<Loading />}><Groups /></Suspense>} />
+      <Route path="/calendar" element={<Suspense fallback={<Loading />}><Calendar /></Suspense>} />
       <Route path="/profile" element={<Profile />} />
       <Route path="/rooms" element={<RoomsRoute />} />
       {account.role === 'ADMIN' && <>

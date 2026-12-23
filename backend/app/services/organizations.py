@@ -24,12 +24,14 @@ from app.schemas.organization import (
     TeacherView,
 )
 from app.services.access import Scope
+from app.services.learning import seed_formats
 
 
 def create_school(db: Session, admin: User, data: SchoolInput) -> Workspace:
     school = Workspace(kind=Kind.SCHOOL, **data.model_dump())
     db.add(school)
     persist(db, commit=False)
+    seed_formats(db, school.id)
     db.add_all(
         [
             WorkspaceMembership(

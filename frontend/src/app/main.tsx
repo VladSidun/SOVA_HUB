@@ -8,6 +8,7 @@ import { LanguageProvider } from '../i18n/Language'
 import { App } from './App'
 import { queryClient } from './session'
 import './styles.css'
+import './learning.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

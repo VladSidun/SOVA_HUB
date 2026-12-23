@@ -1,32 +1,34 @@
-
 @startuml
-title FR-08 · Створення заняття з перевіркою конфліктів (проєкт фази 2)
+title FR-08 · Перевірка розкладу перед збереженням
 skinparam shadowing false
-actor "Викладач / адмін" as User
+actor "Викладач / адміністратор" as User
 participant "Календар" as UI
 participant "REST API" as API
-participant "Сервіс розкладу" as Service
+participant "ScheduleService" as Service
+participant "ScheduleSuggestionService" as Suggestions
 database PostgreSQL as DB
 
-User -> UI : Заповнити форму заняття
-UI -> API : POST occurrence
-API -> Service : Перевірити ACL і параметри
-Service -> DB : Прочитати доступну зайнятість
-DB --> Service : Актуальні інтервали
-
-alt Без конфлікту
-  Service -> DB : Зберегти в транзакції
-  API --> UI : Створене заняття
-else Є конфлікт
-  Service -> Service : Відібрати й ранжувати до 3 слотів
-  API --> UI : Причини і доступні альтернативи
-  UI --> User : Показати варіанти й підтвердження
-  opt Обрано альтернативу або підтверджено накладання
-    User -> UI : Зберегти з вибраними параметрами
-    UI -> API : POST occurrence + явна дія
-    API -> Service : Повторити ACL і перевірку актуальних інтервалів
-    Service -> DB : Записати допустиме рішення в транзакції
-    API --> UI : Заняття або оновлений конфлікт
+User -> UI : Заповнює форму заняття
+UI -> API : POST /lessons або PUT /lessons/{id}
+API -> DB : Перевірити членство й заблокувати простір
+API -> Service : Перевірити філію, кімнату і склад
+Service -> DB : Матеріалізувати повтори в межах горизонту
+Service -> Service : Перевірити напіввідкриті інтервали
+alt Немає конфлікту або накладання підтверджено
+  Service -> DB : Зберегти подію / серію і склад
+  API --> UI : Збережене заняття
+else Є непідтверджений конфлікт
+  Service -> Suggestions : Ранжувати слоти для першого конфліктного повтору
+  Suggestions --> Service : До трьох вільних варіантів
+  Service -> DB : Відкотити незавершену транзакцію
+  API --> UI : 409 schedule_conflict з деталями
+  UI --> User : Показати причини, варіанти й горизонт перевірки
+  opt Користувач повторює збереження
+    User -> UI : Змінює поля, обирає слот або підтверджує накладання
+    UI -> API : Повторний запит із вибором
+    API -> Service : Перевірити права й параметри повторно
+    Service -> DB : Зберегти після перевірки
+    API --> UI : Заняття або нові деталі конфлікту
   end
 end
 @enduml

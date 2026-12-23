@@ -1,72 +1,117 @@
-
 @startuml
+title Sova HUB · Домен після фази 2
 hide circle
 skinparam shadowing false
 skinparam classBorderColor #B91E33
 skinparam classBackgroundColor #FFFAFA
 
-class User {
-  id : UUID
-  email : unique
-  password_hash
-  role : TEACHER | ADMIN
-  active : bool
-  locale : uk | en
+package "Робочі простори" {
+  class User {
+    id : UUID
+    email : unique
+    role : TEACHER | ADMIN
+  }
+  class AuthSession {
+    token_digest : PK
+    expires_at : datetime
+  }
+  class Workspace {
+    id : UUID
+    kind : PERSONAL | SCHOOL
+    owner_id : UUID?
+    timezone : IANA
+    opens_at, closes_at : time
+  }
+  class WorkspaceMembership {
+    id : UUID
+    user_id : UUID
+    role, active
+  }
+  class Branch
+  class Room
+  class BranchMembership
 }
 
-class AuthSession {
-  token_digest : PK
-  expires_at : datetime
+package "Учні й навчальні одиниці" {
+  class Student {
+    teacher_id, branch_id
+    birth_date : date
+    name_key
+    status : ACTIVE | PAUSED | ARCHIVED
+  }
+  class StudentStatusHistory {
+    teacher_id, branch_id
+    status
+    effective_on, changed_at
+  }
+  class LearningFormat {
+    name, preset, active
+    capacity : 1..8
+    billing_mode
+  }
+  class TeachingUnit {
+    teacher_id, branch_id
+    name, level, active
+  }
+  class Enrollment {
+    starts_on, ends_on : date
+    opened_at, closed_at : timestamp
+    teacher_id, format_id
+    unit_id : UUID?
+  }
 }
 
-class Workspace {
-  id : UUID
-  kind : PERSONAL | SCHOOL
-  owner_id : UUID?
-  timezone : IANA
-  opens_at, closes_at : time
-  active : bool
-}
-
-class WorkspaceMembership {
-  id : UUID
-  workspace_id, user_id : UUID
-  role, active
-  job_title, notes
-}
-
-class Branch {
-  id : UUID
-  workspace_id : UUID
-  name, active
-}
-
-class Room {
-  id : UUID
-  workspace_id : UUID
-  branch_id : UUID?
-  name, active
-}
-
-class BranchMembership {
-  workspace_id : UUID
-  membership_id : UUID
-  branch_id : UUID
+package "Календар і журнал" {
+  class LessonSeries {
+    lineage_id : UUID
+    timezone, weekdays
+    starts_on, ends_on
+    start_time, end_time
+  }
+  class LessonOccurrence {
+    recurrence_date : date?
+    starts_at, ends_at : UTC
+    original_starts_at, original_ends_at
+    exception : bool
+    status, topic
+  }
+  class LessonParticipant {
+    student_id, enrollment_id?
+    name
+  }
+  class Attendance {
+    status : PRESENT | ABSENT | LATE | RESCHEDULED
+  }
+  class LessonNote {
+    participant_id, author_id
+    body, created_at, updated_at
+  }
 }
 
 User "1" -- "0..*" AuthSession
-User "0..1" -- "0..1" Workspace : owner
 User "1" -- "0..*" WorkspaceMembership
 Workspace "1" -- "1..*" WorkspaceMembership
 Workspace "1" -- "0..*" Branch
-Workspace "1" -- "0..*" Room
 Branch "0..1" -- "0..*" Room
 WorkspaceMembership "1" -- "0..*" BranchMembership
 Branch "1" -- "0..*" BranchMembership
+WorkspaceMembership "1" -- "0..*" Student : відповідальний
+Student "1" *-- "1..*" StudentStatusHistory
+Student "1" -- "0..*" Enrollment
+TeachingUnit "0..1" -- "0..*" Enrollment
+LearningFormat "1" -- "0..*" TeachingUnit
+LearningFormat "1" -- "0..*" Enrollment
+LessonSeries "0..1" -- "0..*" LessonOccurrence
+Room "0..1" -- "0..*" LessonOccurrence
+Student "1" -- "0..*" LessonParticipant
+Enrollment "0..1" -- "0..*" LessonParticipant
+LessonOccurrence "1" *-- "0..*" LessonParticipant
+LessonParticipant "1" *-- "0..1" Attendance
+LessonOccurrence "1" *-- "0..*" LessonNote
+LessonParticipant "0..1" -- "0..*" LessonNote
 
-note right of BranchMembership
-  Складені FK прив'язують
-  членство і філію
-  до одного workspace.
+note bottom of Workspace
+  Навчальні записи мають workspace_id.
+  Складені FK утримують зв’язки в межах простору.
 end note
 @enduml

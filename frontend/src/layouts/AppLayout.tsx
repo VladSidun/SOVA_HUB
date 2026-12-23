@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from 'react'
-import { Building2, ChevronDown, DoorOpen, LayoutGrid, LogOut, Menu, Network, School, UserRound, UsersRound, X } from 'lucide-react'
+import { Building2, CalendarDays, ChevronDown, DoorOpen, GraduationCap, LayoutGrid, LogOut, Menu, Network, School, UserRound, UserRoundCheck, UsersRound, X } from 'lucide-react'
 import { NavLink, Outlet, useLocation, useOutletContext } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { api, type Account, type Locale, type WorkspaceOption } from '../api/client'
@@ -55,6 +55,9 @@ export function AppLayout({ account, endAfterPasswordChange }: {
   })
   const entries = [
     { label: 'overview', icon: LayoutGrid, path: '/', visible: true, section: false },
+    { label: 'calendar', icon: CalendarDays, path: '/calendar', visible: true, section: false },
+    { label: 'students', icon: UserRoundCheck, path: '/students', visible: true, section: false },
+    { label: 'groupsFormats', icon: GraduationCap, path: '/groups', visible: true, section: false },
     { label: 'schools', icon: School, path: '/schools', visible: admin, section: true },
     { label: 'branches', icon: Network, path: '/branches', visible: admin, section: true },
     { label: 'rooms', icon: DoorOpen, path: '/rooms', visible: admin || workspace?.kind === 'PERSONAL', section: true },
