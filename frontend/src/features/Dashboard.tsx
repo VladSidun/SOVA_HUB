@@ -1,4 +1,5 @@
 import { LearningDashboard } from './LearningDashboard'
+import { FinanceDashboard } from './Analytics'
 import { ArrowRight, Building2, DoorOpen, Network, School, UsersRound } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -40,6 +41,7 @@ export function Dashboard() {
         {personal && <Link className="button button-primary hero-action" to="/rooms">{t('rooms')}<ArrowRight size={17} /></Link>}
       </div>
     </section>
+    <FinanceDashboard key={workspace?.id ?? 'all'} />
     {workspace && <LearningDashboard key={workspace.id} space={workspace} />}
     {query.isLoading && <Loading />}
     <ErrorNote error={query.error} retry={() => void query.refetch()} />

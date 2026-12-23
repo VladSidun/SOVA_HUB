@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router-dom'
+import { StudentPayments } from './Payments'
 import { Plus } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -247,7 +248,7 @@ function StudentCard({ id, space, choices, formats, units, close, deleted }: {
           {notes.data?.length ? <ul className="record-list">{notes.data.map(note => <li key={note.id}>
             <strong>{note.title}</strong><span>{detailDate(note.starts_at)}</span><p>{note.body}</p></li>)}</ul> : <Empty message={t('noNotes')} />}
         </QueryState>}
-        {tab === 'payments' && <Empty message={t('paymentsPending')} />}
+        {tab === 'payments' && <StudentPayments space={space} id={id} />}
       </div>}
     </QueryState>
   </Modal>

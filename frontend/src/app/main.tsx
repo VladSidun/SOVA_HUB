@@ -9,6 +9,7 @@ import { App } from './App'
 import { queryClient } from './session'
 import './styles.css'
 import './learning.css'
+import './finance.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

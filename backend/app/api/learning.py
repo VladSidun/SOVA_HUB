@@ -6,7 +6,9 @@ from pydantic import BaseModel, Field
 
 from app.api.dependencies import DB
 from app.api.organizations import Paging, WorkspaceScope
+from app.db.transactions import persist
 from app.models.learning import LearningFormat, StudentStatus
+from app.schemas.finance import TariffInput
 from app.schemas.learning import (
     EnrollmentInput,
     EnrollmentView,
@@ -20,6 +22,7 @@ from app.schemas.learning import (
     UnitView,
 )
 from app.schemas.organization import Page
+from app.services.billing import BillingService
 from app.services.learning import LearningService
 
 router = APIRouter(prefix="/workspaces/{workspace_id}", tags=["learning"])
@@ -59,6 +62,22 @@ class UnitFilters(BaseModel):
 class History(BaseModel):
     statuses: list[StudentHistory]
     enrollments: list[EnrollmentView]
+
+
+class FormatChange(FormatInput):
+    tariff: TariffInput | None = None
+
+
+def save_format(service, data, format_id=None):
+    record = service.update_format(
+        FormatInput(**data.model_dump(exclude={"tariff"})), format_id, commit=False
+    )
+    if data.tariff:
+        BillingService(service.db, service.scope).save_tariff(
+            record.id, data.tariff, commit=False
+        )
+    persist(service.db)
+    return record
 
 
 @router.get("/learning-options")
@@ -119,13 +138,13 @@ def formats(service: Learning, page: Paging):
 
 
 @router.post("/formats", status_code=201, response_model=FormatView)
-def create_format(data: FormatInput, service: Learning):
-    return service.update_format(data)
+def create_format(data: FormatChange, service: Learning):
+    return save_format(service, data)
 
 
 @router.put("/formats/{format_id}", response_model=FormatView)
-def update_format(format_id: UUID, data: FormatInput, service: Learning):
-    return service.update_format(data, format_id)
+def update_format(format_id: UUID, data: FormatChange, service: Learning):
+    return save_format(service, data, format_id)
 
 
 @router.get("/units", response_model=Page[UnitView])

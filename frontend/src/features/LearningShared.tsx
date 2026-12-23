@@ -48,6 +48,7 @@ export function useSave<T, D>(space: WorkspaceOption, save: (data: D) => Promise
     mutationFn: save,
     onSuccess: result => {
       void queryClient.invalidateQueries({ queryKey: learningKey(space) })
+      void queryClient.invalidateQueries({ queryKey: ['insights-all'] })
       onSuccess?.(result)
     },
   })

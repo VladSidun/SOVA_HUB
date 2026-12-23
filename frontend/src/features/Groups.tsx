@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { useSearchParams } from 'react-router-dom'
 import { Plus } from 'lucide-react'
 import { api, getChoices, getPage, pageSize, type WorkspaceOption } from '../api/client'
+import type { TariffInput } from '../api/finance'
 import { levels, type BillingMode, type Choices, type Format, type Placement, type Student, type Unit } from '../api/learning'
 import { Button, Empty, ErrorNote, Field, Modal, PageHeading, Pager, Status, Success, Table } from '../components/ui'
 import { useLanguage } from '../i18n/Language'
-import { formatName, FormActions, learningKey, learningPath, PlacementFields, QueryState, studentName, useChoices, useFormats, useSave, WorkspacePage } from './LearningShared'
+import { formatName, FormActions, learningKey, learningPath, localDay, PlacementFields, QueryState, studentName, useChoices, useFormats, useSave, WorkspacePage } from './LearningShared'
+import { CurrentRate, TariffFields, TariffHistory } from './Tariffs'
 
 type View = 'all' | 'pair' | 'group' | 'formats'
 type FormatForm = Pick<Format, 'name' | 'capacity' | 'billing_mode' | 'active'>
@@ -17,10 +20,11 @@ export function Groups() {
 
 function GroupDirectory({ space }: { space: WorkspaceOption }) {
   const { t } = useLanguage()
-  const [view, setView] = useState<View>('all')
+  const [params] = useSearchParams()
+  const [view, setView] = useState<View>(params.get('view') === 'formats' ? 'formats' : 'all')
   const [state, setState] = useState('active')
   const [name, setName] = useState('')
-  const [teacher, setTeacher] = useState('')
+  const [teacher, setTeacher] = useState(params.get('teacher_id') ?? '')
   const [branch, setBranch] = useState('')
   const [format, setFormat] = useState('')
   const [page, setPage] = useState(0)
@@ -55,7 +59,7 @@ function GroupDirectory({ space }: { space: WorkspaceOption }) {
       {view === 'formats' && <Table label={t('formats')} records={formats.data ?? []} columns={[
         { header: t('name'), render: item => formatName(item, t) },
         { header: t('capacity'), render: item => item.capacity },
-        { header: t('billing_mode'), render: item => t(item.billing_mode) },
+        { header: t('currentTariff'), render: item => <CurrentRate space={space} format={item} /> },
         { header: t('status'), render: item => <Status active={item.active} /> },
         ...(canManageFormats ? [{ header: t('actions'), actions: true,
           render: (item: Format) => <Button onClick={() => setEditFormat(item)}>{t('edit')}</Button> }] : []),
@@ -103,20 +107,38 @@ function FormatEditor({ space, record, close, done }: { space: WorkspaceOption; 
   const [data, setData] = useState<FormatForm>(record ? {
     name: record.name, capacity: record.capacity, billing_mode: record.billing_mode, active: record.active,
   } : { name: '', capacity: 2, billing_mode: 'MONTHLY', active: true })
-  const save = useSave(space, (body: FormatForm) => api(learningPath(space) + '/formats' + (record ? '/' + record.id : ''),
+  const today = localDay(new Date(), space.timezone)
+  const [rate, setRate] = useState('')
+  const [effective, setEffective] = useState(data.billing_mode === 'MONTHLY' ? today.slice(0, 7) + '-01' : today)
+  const save = useSave(space, (body: FormatForm & { tariff?: TariffInput }) => api(learningPath(space) + '/formats' + (record ? '/' + record.id : ''),
     { method: record ? 'PUT' : 'POST', body }), done)
   return <Modal title={t(record ? 'editFormat' : 'addFormat')} onClose={close} busy={save.isPending}>
-    <form className="form-stack" onSubmit={event => { event.preventDefault(); save.mutate({ ...data, name: data.name.trim() }) }}>
+    <form className="form-stack" onSubmit={event => {
+      event.preventDefault()
+      save.mutate({
+        ...data,
+        billing_mode: record && rate ? record.billing_mode : data.billing_mode,
+        name: data.name.trim(),
+        tariff: rate ? { billing_mode: data.billing_mode, rate, effective_from: effective } : undefined,
+      })
+    }}>
       <ErrorNote error={save.error} />
       <Field label={t('name')}><input required maxLength={120} value={data.name} onChange={event => setData({ ...data, name: event.target.value })} /></Field>
       <Field label={t('capacity')}><input required type="number" min={record?.preset === 'GROUP' ? 3 : 1} max={8}
         readOnly={record?.preset === 'INDIVIDUAL' || record?.preset === 'PAIR'}
         value={data.capacity || ''} onChange={event => setData({ ...data, capacity: Number(event.target.value) })} /></Field>
-      <Field label={t('billing_mode')}><select value={data.billing_mode} onChange={event => setData({ ...data, billing_mode: event.target.value as BillingMode })}>
+      <Field label={t('billing_mode')}><select value={data.billing_mode} onChange={event => {
+        const mode = event.target.value as BillingMode
+        setData({ ...data, billing_mode: mode })
+        setEffective(mode === 'MONTHLY' ? today.slice(0, 7) + '-01' : today)
+      }}>
         <option value="MONTHLY">{t('MONTHLY')}</option><option value="PER_LESSON">{t('PER_LESSON')}</option></select></Field>
+      <TariffFields value={{ billing_mode: data.billing_mode, rate, effective_from: effective }} optional
+        onChange={value => { setRate(value.rate); setEffective(value.effective_from) }} />
       {record && <label className="check-field"><input type="checkbox" checked={data.active} onChange={event => setData({ ...data, active: event.target.checked })} />{t('active')}</label>}
       <FormActions close={close} busy={save.isPending} />
     </form>
+    {record && <TariffHistory space={space} format={record} />}
   </Modal>
 }
 

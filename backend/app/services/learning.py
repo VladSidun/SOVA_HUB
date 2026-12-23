@@ -227,7 +227,11 @@ class LearningService:
 
     def delete_student(self, student_id):
         student = self.owned(Student, student_id, "student_unavailable")
-        if self.repo.enrollment_history(student.id):
+        from app.repositories.finance import FinanceRepository
+
+        if FinanceRepository(self.db, self.workspace.id).has_statements(
+            student.id
+        ) or self.repo.enrollment_history(student.id):
             raise AppError(409, "student_has_history")
         from app.repositories.schedule import ScheduleRepository
 
@@ -238,7 +242,7 @@ class LearningService:
         self.db.delete(student)
         persist(self.db)
 
-    def update_format(self, data, format_id=None):
+    def update_format(self, data, format_id=None, *, commit=True):
         self.scope.room_manager()
         record = self.repo.get(LearningFormat, format_id) if format_id else None
         if format_id and record is None:
@@ -270,7 +274,7 @@ class LearningService:
         else:
             record = LearningFormat(workspace_id=self.workspace.id, **data.model_dump())
             self.db.add(record)
-        persist(self.db)
+        persist(self.db, commit=commit)
         return record
 
     def open_individuals(self, format_id):

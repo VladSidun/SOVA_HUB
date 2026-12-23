@@ -1,4 +1,4 @@
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 
 import pytest
 from test_api import (
@@ -11,22 +11,7 @@ from test_api import (
     register,
 )
 
-from app.services import learning
-
 pytestmark = pytest.mark.integration
-
-
-@pytest.fixture
-def clock(monkeypatch):
-    class Clock(datetime):
-        instant = datetime(2027, 2, 1, 8, tzinfo=UTC)
-
-        @classmethod
-        def now(cls, tz=None):
-            return cls.instant.astimezone(tz)
-
-    monkeypatch.setattr(learning, "datetime", Clock)
-    return Clock
 
 
 def call(client, method, path, data=None, status=200):

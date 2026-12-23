@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link } from 'react-router-dom'
-import { Activity, ArrowRight, CalendarDays, GraduationCap, Plus, UsersRound } from 'lucide-react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { ArrowRight, CalendarDays, Plus } from 'lucide-react'
 import { api, type WorkspaceOption } from '../api/client'
 import type { EventSummary, LearningSummary } from '../api/learning'
 import { Empty } from '../components/ui'
@@ -9,9 +9,15 @@ import { EventInfo, learningKey, learningPath, localDay, QueryState } from './Le
 
 export function LearningDashboard({ space }: { space: WorkspaceOption }) {
   const { t } = useLanguage()
+  const [params] = useSearchParams()
+  const filters = new URLSearchParams()
+  for (const key of ['teacher_id', 'branch_id']) {
+    const value = params.get(key)
+    if (value) filters.set(key, value)
+  }
   const summary = useQuery({
-    queryKey: [...learningKey(space), 'summary'],
-    queryFn: ({ signal }) => api<LearningSummary>(learningPath(space) + '/learning-summary', { signal }),
+    queryKey: [...learningKey(space), 'summary', filters.toString()],
+    queryFn: ({ signal }) => api<LearningSummary>(learningPath(space) + '/learning-summary?' + filters, { signal }),
   })
   return <QueryState pending={summary.isPending} error={summary.error} retry={() => void summary.refetch()}>
     {summary.data && <LearningSummaryView summary={summary.data} space={space} />}
@@ -32,18 +38,9 @@ function LearningSummaryView({ summary, space }: { summary: LearningSummary; spa
   </Link>
   return <section className="dashboard-stats" aria-labelledby="learning-overview">
     <h2 id="learning-overview">{t('learningOverview')}</h2>
-    <div className="metrics-grid">
-      {([
-        ['activeStudents', count.format(summary.active_students), UsersRound, '/students'],
-        ['activeUnits', count.format(summary.active_units), GraduationCap, '/groups'],
-        ['plannedToday', count.format(summary.planned_today), CalendarDays, '/calendar'],
-        ['attendanceMonth', summary.attendance === null ? t('noData')
-          : new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 }).format(summary.attendance / 100), Activity, '/students'],
-      ] as const).map(([label, value, Icon, to]) => <Link key={label} to={to} className="metric-card">
-        <span className="icon-tile"><Icon size={21} aria-hidden="true" /></span>
-        <span className="metric-label">{t(label)}</span><strong>{value}</strong>
-      </Link>)}
-    </div>
+    <Link to="/calendar" className="attention-link">
+      <CalendarDays size={17} aria-hidden="true" /> {t('plannedToday')} · {count.format(summary.planned_today)}
+    </Link>
     <div className="dashboard-learning">
       <section className="learning-panel"><h3>{t('todaysLessons')}</h3>
         {summary.today.length ? summary.today.map(eventLink) : <Empty message={t('noLessonsDay')} />}

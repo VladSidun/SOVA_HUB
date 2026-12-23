@@ -1,4 +1,5 @@
 import os
+from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
@@ -11,6 +12,7 @@ from alembic import command
 from app.core.config import settings
 from app.db.session import engine, get_db
 from app.main import app
+from app.services import learning
 
 MUTATION_HEADERS = {"Origin": settings.allowed_origins[0], "X-Sova-Request": "1"}
 
@@ -70,3 +72,16 @@ def client_factory(database):
         )
 
     return make_client
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    class Clock(datetime):
+        instant = datetime(2027, 2, 1, 8, tzinfo=UTC)
+
+        @classmethod
+        def now(cls, tz=None):
+            return cls.instant.astimezone(tz)
+
+    monkeypatch.setattr(learning, "datetime", Clock)
+    return Clock

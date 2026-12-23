@@ -41,7 +41,7 @@ function CalendarWorkspace({ space }: { space: WorkspaceOption }) {
   const start = params.get('day')
   const [day, setDay] = useState(start && /^\d{4}-\d{2}-\d{2}$/.test(start) && !isNaN(Date.parse(start)) ? start : today)
   const [shared, setShared] = useState(false)
-  const [teacher, setTeacher] = useState('')
+  const [teacher, setTeacher] = useState(params.get('teacher_id') ?? '')
   const [branch, setBranch] = useState('')
   const [room, setRoom] = useState('')
   const [success, setSuccess] = useState(false)
