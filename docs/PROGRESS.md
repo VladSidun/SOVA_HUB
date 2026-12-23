@@ -7,7 +7,7 @@
 | Фаза | Статус | Результат |
 |---|---|---|
 | 1. Фундамент, дизайн, акаунти, організації | DONE | `feature/phase-1-foundation` → `main`, merge `30a8db0`. [PR #3](https://github.com/VladSidun/SOVA_HUB/pull/3) |
-| 2. Навчальний процес | IN_PROGRESS | Реалізовано й перевірено на `feature/phase-2-learning-process`. Очікує інтеграції в `main`. |
+| 2. Навчальний процес | DONE | `feature/phase-2-learning-process` → `main`, merge `15a96fd`. [PR #5](https://github.com/VladSidun/SOVA_HUB/pull/5) |
 | 3. Фінанси й аналітика | NOT_STARTED | Тарифи, платежі, фінансові показники, звіти |
 | 4. Випуск | NOT_STARTED | Комплексне приймання, UX, актуалізація UML |
 
