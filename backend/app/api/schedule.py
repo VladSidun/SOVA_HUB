@@ -37,8 +37,10 @@ def calendar(
 
 
 @router.get("/learning-summary")
-def summary(service: Schedule):
-    return service.summary()
+def summary(
+    service: Schedule, teacher_id: UUID | None = None, branch_id: UUID | None = None
+):
+    return service.summary(teacher_id, branch_id)
 
 
 @router.post("/lessons", status_code=201)

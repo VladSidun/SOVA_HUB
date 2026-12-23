@@ -7,7 +7,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app.api import accounts, learning, organizations, schedule
+from app.api import accounts, finance, learning, organizations, schedule
 from app.api.dependencies import protect_mutations
 from app.core.config import settings
 from app.core.errors import AppError, install_error_handlers
@@ -39,6 +39,8 @@ api.include_router(accounts.router)
 api.include_router(organizations.router)
 api.include_router(learning.router)
 api.include_router(schedule.router)
+api.include_router(finance.router)
+api.include_router(finance.insights_router)
 app.include_router(api)
 
 

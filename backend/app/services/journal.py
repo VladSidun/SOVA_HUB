@@ -6,6 +6,8 @@ from app.core.errors import AppError
 from app.db.transactions import persist
 from app.models.learning import Student, StudentStatus, TeachingUnit
 from app.models.schedule import Attendance, AttendanceStatus, LessonNote, LessonStatus
+from app.services.billing import BillingService
+from app.services.billing_rules import month_start
 from app.services.schedule import ScheduleService
 from app.services.schedule_rules import CHECK_DAYS, DAY, attendance_stats
 
@@ -81,6 +83,8 @@ class JournalService(ScheduleService):
                     )
                 )
         self.db.flush()
+        month = month_start(event.starts_at.astimezone(self.zone).date())
+        BillingService(self.db, self.scope).snapshots([month], student_ids=set(roster))
         return self.journal(event_id)
 
     def note(self, event_id, note_id, data):
@@ -142,14 +146,18 @@ class JournalService(ScheduleService):
             for event, note in self.repo.historical_notes(self.owner, student_id)
         ]
 
-    def summary(self):
+    def summary(self, teacher_id=None, branch_id=None):
         today, horizon = self.today, self.today + timedelta(days=CHECK_DAYS - 1)
         events, participants = self.materialize(today, horizon)
-        own = [
-            event
-            for event in events
-            if self.owner is None or event.teacher_id == self.owner
-        ]
+        owner = self.owner or teacher_id
+
+        def in_scope(event):
+            return owner in (None, event.teacher_id) and branch_id in (
+                None,
+                event.branch_id,
+            )
+
+        own = [event for event in events if in_scope(event)]
         now_day = [
             row for row in own if row.starts_at.astimezone(self.zone).date() == today
         ]
@@ -173,7 +181,7 @@ class JournalService(ScheduleService):
         )
 
         def owner_filter(table):
-            return table.teacher_id == self.owner if self.owner else True
+            return table.teacher_id == owner if owner else True
 
         students = self.db.scalar(
             select(func.count())
@@ -182,6 +190,7 @@ class JournalService(ScheduleService):
                 Student.workspace_id == self.workspace.id,
                 Student.status == StudentStatus.ACTIVE,
                 owner_filter(Student),
+                Student.branch_id == branch_id if branch_id else True,
             )
         )
         units = self.db.scalar(
@@ -191,22 +200,24 @@ class JournalService(ScheduleService):
                 TeachingUnit.workspace_id == self.workspace.id,
                 TeachingUnit.active.is_(True),
                 owner_filter(TeachingUnit),
+                TeachingUnit.branch_id == branch_id if branch_id else True,
             )
         )
         first_of_month = today.replace(day=1)
         month_rows = self.repo.historical_marks(
-            self.owner, start=self.bounds(first_of_month, today)[0]
+            owner, start=self.bounds(first_of_month, today)[0]
         )
         stats = attendance_stats(
             mark.status
             for event, _, mark in month_rows
             if mark
+            and in_scope(event)
             and first_of_month <= event.starts_at.astimezone(self.zone).date() <= today
         )
         unmarked = {
             event.id: event
-            for event, _, mark in self.repo.historical_marks(self.owner)
-            if mark is None
+            for event, _, mark in self.repo.historical_marks(owner)
+            if mark is None and in_scope(event)
         }
         unmarked_events = list(reversed(unmarked.values()))[:5]
         unmarked_rosters = self.refresh(unmarked_events)

@@ -7,6 +7,7 @@ dependencies = [
   "argon2-cffi",
   "email-validator",
   "fastapi",
+  "openpyxl>=3.1.5",
   "psycopg[binary]",
   "pydantic>=2,<3",
   "pydantic-settings",
