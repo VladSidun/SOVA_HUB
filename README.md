@@ -71,3 +71,4 @@ npm run build
 - [Матриця вимог і перевірок](docs/traceability.md)
 - [Сценарій локального демо](docs/DEMO.md)
 - [Стан інкрементів](docs/PROGRESS.md)
+- [Команди запуску та перевірки](commands.md)
