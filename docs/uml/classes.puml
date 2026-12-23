@@ -110,6 +110,38 @@ LessonParticipant "1" *-- "0..1" Attendance
 LessonOccurrence "1" *-- "0..*" LessonNote
 LessonParticipant "0..1" -- "0..*" LessonNote
 
+package "Фінанси" {
+  class TariffVersion {
+    format_id
+    effective_from : date
+    billing_mode
+    rate : NUMERIC(12,2)
+  }
+  class MonthlyStatement {
+    student_id
+    period : date
+  }
+  class Charge {
+    kind, service_on, active
+    amount : NUMERIC(12,2)
+    teacher_id, branch_id, format_id, unit_id
+    reason, changes
+  }
+  class Payment {
+    paid_on, created_at
+    amount : NUMERIC(12,2)
+    teacher_id, branch_id, format_id, unit_id
+    request_id, replaces_id, voided_at, void_reason
+  }
+}
+LearningFormat "1" -- "0..*" TariffVersion
+Student "1" -- "0..*" MonthlyStatement
+MonthlyStatement "1" -- "0..*" Charge
+MonthlyStatement "1" -- "0..*" Payment
+TariffVersion "0..1" -- "0..*" Charge
+LessonOccurrence "0..1" -- "0..*" Charge
+Payment "0..1" -- "0..1" Payment : виправлення
+
 note bottom of Workspace
   Навчальні записи мають workspace_id.
   Складені FK утримують зв’язки в межах простору.

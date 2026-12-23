@@ -7,7 +7,7 @@ skinparam usecaseBackgroundColor #FBEFF0
 
 actor "Викладач" as Teacher
 actor "Адміністратор школи" as Admin
-rectangle "Sova HUB · фази 1–2" {
+rectangle "Sova HUB · фази 1–3" {
   usecase "Зареєструватися" as Register
   usecase "Створити особистий простір" as Personal
   usecase "Увійти або вийти" as Login
@@ -23,6 +23,10 @@ rectangle "Sova HUB · фази 1–2" {
   usecase "Обрати альтернативний час" as Alternatives
   usecase "Заповнити журнал і нотатки" as Journal
   usecase "Переглянути навчальні показники" as Summary
+  usecase "Версіонувати ставки" as Tariffs
+  usecase "Внести або скоригувати платіж" as Payments
+  usecase "Коригувати нарахування" as Adjustment
+  usecase "Переглянути аналітику й експортувати звіт" as Reports
 }
 Teacher -- Register
 Register ..> Personal : <<include>>
@@ -35,6 +39,10 @@ Teacher -- Groups
 Teacher -- Schedule
 Teacher -- Journal
 Teacher -- Summary
+Teacher -- Tariffs : у власному просторі
+Teacher -- Payments
+Teacher -- Adjustment : у власному просторі
+Teacher -- Reports
 Admin -- Login
 Admin -- Switch
 Admin -- Locations
@@ -45,6 +53,10 @@ Admin -- Groups
 Admin -- Schedule
 Admin -- Journal
 Admin -- Summary
+Admin -- Tariffs
+Admin -- Payments
+Admin -- Adjustment
+Admin -- Reports
 Schedule ..> Conflicts : <<include>>
 Alternatives ..> Conflicts : <<extend>>
 @enduml
