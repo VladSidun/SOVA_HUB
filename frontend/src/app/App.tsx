@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, Navigate, Route, Routes } from 'react-router-dom'
 import { ErrorNote, Loading } from '../components/ui'
 import { AuthPage } from '../features/AuthPage'
-import { Dashboard } from '../features/Dashboard'
 import { Locations } from '../features/Locations'
 import { Profile } from '../features/Profile'
 import { Schools } from '../features/Schools'
@@ -15,8 +14,11 @@ import type { Account } from '../api/client'
 import { accountKey, getAccount, setAccount } from './session'
 
 const Students = lazy(() => import('../features/Students').then(module => ({ default: module.Students })))
+const Dashboard = lazy(() => import('../features/Dashboard').then(module => ({ default: module.Dashboard })))
 const Groups = lazy(() => import('../features/Groups').then(module => ({ default: module.Groups })))
 const Calendar = lazy(() => import('../features/Calendar').then(module => ({ default: module.Calendar })))
+const Payments = lazy(() => import('../features/Payments').then(module => ({ default: module.Payments })))
+const Analytics = lazy(() => import('../features/Analytics').then(module => ({ default: module.Analytics })))
 
 function RoomsRoute() {
   const { account, workspace } = useWorkspace()
@@ -56,10 +58,12 @@ export function App() {
 
   return <Routes>
     <Route element={<AppLayout key={account.id} account={account} endAfterPasswordChange={endAfterPasswordChange} />}>
-      <Route index element={<Dashboard />} />
+      <Route index element={<Suspense fallback={<Loading />}><Dashboard /></Suspense>} />
       <Route path="/students" element={<Suspense fallback={<Loading />}><Students /></Suspense>} />
       <Route path="/groups" element={<Suspense fallback={<Loading />}><Groups /></Suspense>} />
       <Route path="/calendar" element={<Suspense fallback={<Loading />}><Calendar /></Suspense>} />
+      <Route path="/payments" element={<Suspense fallback={<Loading />}><Payments /></Suspense>} />
+      <Route path="/analytics" element={<Suspense fallback={<Loading />}><Analytics /></Suspense>} />
       <Route path="/profile" element={<Profile />} />
       <Route path="/rooms" element={<RoomsRoute />} />
       {account.role === 'ADMIN' && <>

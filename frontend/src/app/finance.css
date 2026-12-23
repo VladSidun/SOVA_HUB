@@ -1,0 +1,39 @@
+.finance-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+  gap: 0.65rem;
+  margin: 0;
+}
+
+.finance-totals > div {
+  border: 1px solid #dddde0;
+  border-radius: 0.85rem;
+  padding: 0.85rem;
+  background: white;
+}
+
+.finance-totals dt { color: #55535a; font-size: 0.86rem; }
+.finance-totals dd { margin: 0.25rem 0 0; font-size: 1.25rem; font-weight: 700; overflow-wrap: anywhere; }
+.finance-actions { flex-wrap: wrap; justify-content: flex-start; }
+.finance-status { white-space: normal; text-align: left; }
+.finance-unpaid { background: #fce4e6; color: #901a25; }
+.finance-partial, .finance-missing_tariff { background: #fff0cf; color: #694606; }
+.finance-paid, .finance-advance { background: #e4f5ec; color: #165a3e; }
+
+.finance-matrix { overflow-x: auto; }
+.finance-matrix table { border-collapse: collapse; width: max-content; min-width: 100%; }
+.finance-matrix th, .finance-matrix td { text-align: left; padding: 0.45rem; border-bottom: 1px solid #dddde0; }
+.finance-matrix tbody th { position: sticky; left: 0; z-index: 1; background: white; max-width: 10rem; overflow-wrap: anywhere; }
+.finance-matrix td .button { padding: 0.3rem; }
+.finance-editor { border: 1px solid #dddde0; border-radius: 0.85rem; padding: 1rem; background: #faf9fb; }
+.finance-history { display: grid; padding: 0; margin: 0.5rem 0 0; gap: 0.5rem; list-style: none; }
+.finance-history li { display: grid; gap: 0.25rem; border: 1px solid #dddde0; border-radius: 0.7rem; padding: 0.75rem; overflow-wrap: anywhere; }
+.finance-history li p { margin: 0; }
+.finance-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1rem; }
+.finance-chart table { width: 100%; table-layout: fixed; font-size: 0.78rem; border-collapse: collapse; }
+.finance-chart th, .finance-chart td { padding: 0.4rem; text-align: left; vertical-align: middle; border-bottom: 1px solid #ededee; }
+.finance-chart th:first-child { width: 3.6rem; }
+.chart-value { display: grid; grid-template-columns: 1fr; gap: 0.12rem; overflow-wrap: anywhere; }
+.chart-value meter { width: 100%; height: 0.55rem; accent-color: #b92131; }
+.chart-value meter::-webkit-meter-optimum-value { background: #b92131; }
+.chart-series-1 meter::-webkit-meter-optimum-value { background: #343441; }
