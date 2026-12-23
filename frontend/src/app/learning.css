@@ -43,6 +43,10 @@
 .calendar-cancelled { background: #f2f1f0; border-style: dashed; color: var(--color-muted); }
 .calendar-conflict { border: 2px solid #9a5c0d; color: #613904; background: var(--color-warning-soft); }
 .calendar-warning { display: inline-flex; gap: 4px; align-items: center; color: var(--color-warning); }
+.calendar-week .calendar-event { padding: 4px 3px; overflow: hidden; font-size: .69rem; }
+.calendar-week .calendar-event > * { flex-shrink: 0; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.calendar-week .calendar-event small { font-size: .65rem; }
+.calendar-week .calendar-warning { gap: 2px; }
 .calendar-agenda { display: none; }
 .dashboard-learning { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; }
 .learning-panel { padding: 16px; display: flex; flex-direction: column; gap: 10px; background: white; border: 1px solid var(--color-line); border-radius: 14px; }

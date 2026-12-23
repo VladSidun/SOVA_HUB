@@ -121,13 +121,17 @@ export function FormActions({ close, busy, action }: { close: () => void; busy: 
   </div>
 }
 
-export function EventInfo({ event, zone }: { event: EventSummary; zone: string }) {
+export function EventInfo({ event, zone, compact = false }: { event: EventSummary; zone: string; compact?: boolean }) {
   const { t, locale } = useLanguage()
+  const hasConflict = event.conflicts.length > 0
   return <>
-    <span>{timeText(event.starts_at, zone, locale)} – {timeText(event.ends_at, zone, locale)}</span>
+    <span>{timeText(event.starts_at, zone, locale)}{compact ? '–' : ' – '}{timeText(event.ends_at, zone, locale)}</span>
     <strong>{event.title ?? t('sharedLesson')}</strong>
-    {(event.target || event.room || event.teacher) && <small>{[event.target, event.room, event.teacher].filter(Boolean).join(' · ')}</small>}
-    <small>{t(event.status)}{event.roster_empty && ' · ' + t('noMembers')}</small>
-    {!!event.conflicts.length && <small className="calendar-warning"><AlertTriangle size={14} aria-hidden="true" />{t('conflictLabel')}</small>}
+    {!compact && (event.target || event.room || event.teacher) &&
+      <small>{[event.target, event.room, event.teacher].filter(Boolean).join(' · ')}</small>}
+    {(!compact || !hasConflict) && <small>{t(event.status)}{event.roster_empty && ' · ' + t('noMembers')}</small>}
+    {hasConflict && <small className="calendar-warning">
+      <AlertTriangle size={compact ? 10 : 14} aria-hidden="true" />{t(compact ? 'conflictShort' : 'conflictLabel')}
+    </small>}
   </>
 }
